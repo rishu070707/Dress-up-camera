@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" class="transition-colors duration-300">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Outfit Suggestions • SmartWardrobe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Theme initialization
+      if (localStorage.theme === "dark" ||
+          (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    </script>
+    <style>
+      /* Custom animations */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .outfit-card {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+      .outfit-card:nth-child(1) { animation-delay: 0.1s; }
+      .outfit-card:nth-child(2) { animation-delay: 0.2s; }
+      .outfit-card:nth-child(3) { animation-delay: 0.3s; }
+      .outfit-card:nth-child(4) { animation-delay: 0.4s; }
+      .outfit-card:nth-child(5) { animation-delay: 0.5s; }
+      
+      /* Image hover effect */
+      .outfit-image {
+        transition: transform 0.3s ease;
+      }
+      .outfit-image:hover {
+        transform: scale(1.05);
+      }
+    </style>
+  </head>
+
+  <body class="bg-gradient-to-br from-gray-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-indigo-950 dark:to-purple-950 text-gray-800 dark:text-gray-100 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-700 dark:to-purple-700 text-white py-4 shadow-lg">
+      <div class="max-w-7xl mx-auto flex justify-between items-center px-6">
+        <div class="flex items-center space-x-3">
+          <span class="text-3xl">👕</span>
+          <h1 class="text-2xl font-bold tracking-wide">SmartWardrobe</h1>
+        </div>
+        <div class="space-x-4 flex items-center">
+          <a href="/" class="hover:text-indigo-200 transition font-medium">
+            🏠 Home
+          </a>
+          <a href="/suggest" class="hover:text-indigo-200 transition font-medium">
+            🔄 Refresh
+          </a>
+          <a href="/clear" class="hover:text-red-300 transition font-medium" onclick="return confirm('Clear entire wardrobe?')">
+            🗑️ Clear
+          </a>
+          <button id="themeToggle" class="ml-4 bg-white/20 px-3 py-2 rounded-lg hover:bg-white/30 transition text-xl">
+            🌙
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto p-6 w-full">
+      
+      <!-- Header -->
+      <header class="text-center mb-12 mt-6">
+        <h2 class="text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent mb-3">
+          ✨ Your Outfit Suggestions
+        </h2>
+        <p class="text-gray-600 dark:text-gray-300 text-lg">
+          AI-curated outfit and hairstyle combinations from your wardrobe
+        </p>
+        {% if suggestions %}
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
+          Showing {{ suggestions|length }} personalized outfit{{ 's' if suggestions|length != 1 else '' }}
+        </p>
+        {% endif %}
+      </header>
+
+      {% if suggestions %}
+      <!-- Outfit Grid -->
+      <div class="space-y-8">
+        {% for combo in suggestions %}
+        <div class="outfit-card bg-white dark:bg-gray-800 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 border border-gray-200 dark:border-gray-700 overflow-hidden">
+          
+          <div class="flex flex-col lg:flex-row">
+            
+            <!-- Images Section -->
+            <div class="lg:w-2/5 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-gray-700 dark:to-gray-600 p-8">
+              <div class="flex {% if combo.item_c %}flex-row{% else %}flex-row{% endif %} gap-4 justify-center items-center h-full">
+                
+                <!-- Item A (Top/Dress) -->
+                <div class="flex flex-col items-center group">
+                  <div class="relative overflow-hidden rounded-2xl shadow-lg">
+                    <img 
+                      src="/{{ combo.item_a.path }}" 
+                      alt="{{ combo.item_a.filename }}" 
+                      class="outfit-image w-48 h-56 object-cover"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                  </div>
+                  <div class="mt-3 text-center">
+                    <p class="font-bold text-gray-800 dark:text-gray-100 text-lg">
+                      {{ combo.item_a.type }}
+                    </p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                      {{ combo.item_a.color }}
+                    </p>
+                  </div>
+                </div>
+
+                {% if combo.item_b %}
+                <!-- Plus Sign -->
+                <div class="text-4xl text-indigo-500 dark:text-indigo-400 font-bold self-center">
+                  +
+                </div>
+
+                <!-- Item B (Bottom/Layer) -->
+                <div class="flex flex-col items-center group">
+                  <div class="relative overflow-hidden rounded-2xl shadow-lg">
+                    <img 
+                      src="/{{ combo.item_b.path }}" 
+                      alt="{{ combo.item_b.filename }}" 
+                      class="outfit-image w-48 h-56 object-cover"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                  </div>
+                  <div class="mt-3 text-center">
+                    <p class="font-bold text-gray-800 dark:text-gray-100 text-lg">
+                      {{ combo.item_b.type }}
+                    </p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                      {{ combo.item_b.color }}
+                    </p>
+                  </div>
+                </div>
+                {% endif %}
+
+                {% if combo.item_c %}
+                <!-- Plus Sign -->
+                <div class="text-4xl text-indigo-500 dark:text-indigo-400 font-bold self-center">
+                  +
+                </div>
+
+                <!-- Item C (Outerwear) -->
+                <div class="flex flex-col items-center group">
+                  <div class="relative overflow-hidden rounded-2xl shadow-lg">
+                    <img 
+                      src="/{{ combo.item_c.path }}" 
+                      alt="{{ combo.item_c.filename }}" 
+                      class="outfit-image w-48 h-56 object-cover"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                  </div>
+                  <div class="mt-3 text-center">
+                    <p class="font-bold text-gray-800 dark:text-gray-100 text-lg">
+                      {{ combo.item_c.type }}
+                    </p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                      {{ combo.item_c.color }}
+                    </p>
+                  </div>
+                </div>
+                {% endif %}
+
+              </div>
+            </div>
+
+            <!-- Details Section -->
+            <div class="lg:w-3/5 p-8 flex flex-col justify-center">
+              
+              <!-- Outfit Description -->
+              <div class="mb-6">
+                <div class="flex items-center mb-3">
+                  <span class="text-3xl mr-3">👗</span>
+                  <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100">
+                    Outfit Combination
+                  </h3>
+                </div>
+                
+                {% if combo.description %}
+                <p class="text-gray-700 dark:text-gray-300 text-lg leading-relaxed">
+                  {{ combo.description }}
+                </p>
+                {% else %}
+                <p class="text-gray-700 dark:text-gray-300 text-lg leading-relaxed">
+                  Perfect combination of 
+                  <span class="font-semibold text-indigo-600 dark:text-indigo-400">
+                    {{ combo.item_a.type }}
+                  </span>
+                  {% if combo.item_b %}
+                  with 
+                  <span class="font-semibold text-indigo-600 dark:text-indigo-400">
+                    {{ combo.item_b.type }}
+                  </span>
+                  {% endif %}
+                  {% if combo.item_c %}
+                  and 
+                  <span class="font-semibold text-indigo-600 dark:text-indigo-400">
+                    {{ combo.item_c.type }}
+                  </span>
+                  {% endif %}
+                </p>
+                {% endif %}
+              </div>
+
+              <!-- Hairstyle Recommendation -->
+              <div class="bg-gradient-to-r from-purple-100 to-indigo-100 dark:from-purple-900/30 dark:to-indigo-900/30 rounded-2xl p-6 border-l-4 border-purple-500">
+                <div class="flex items-center mb-2">
+                  <span class="text-2xl mr-3">💇</span>
+                  <h4 class="text-xl font-bold text-gray-800 dark:text-gray-100">
+                    Suggested Hairstyle
+                  </h4>
+                </div>
+                <p class="text-lg font-semibold text-purple-700 dark:text-purple-300">
+                  {{ combo.hairstyle or 'Natural style' }}
+                </p>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  This hairstyle complements your outfit perfectly
+                </p>
+              </div>
+
+              <!-- Style Tags -->
+              <div class="mt-6 flex flex-wrap gap-2">
+                {% if combo.item_a.color != 'Unknown' %}
+                <span class="px-4 py-2 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 rounded-full text-sm font-medium">
+                  🎨 {{ combo.item_a.color }}
+                </span>
+                {% endif %}
+                {% if combo.item_b and combo.item_b.color != 'Unknown' %}
+                <span class="px-4 py-2 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-full text-sm font-medium">
+                  🎨 {{ combo.item_b.color }}
+                </span>
+                {% endif %}
+                <span class="px-4 py-2 bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 rounded-full text-sm font-medium">
+                  ✨ AI Recommended
+                </span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="text-center mt-12 space-x-4">
+        <a 
+          href="/suggest" 
+          class="inline-block bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+        >
+          🔄 Generate New Suggestions
+        </a>
+        <a 
+          href="/" 
+          class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+        >
+          🏠 Back to Wardrobe
+        </a>
+      </div>
+
+      {% elif message %}
+      <!-- Empty State with Message -->
+      <div class="text-center py-20">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-12 max-w-2xl mx-auto border border-gray-200 dark:border-gray-700">
+          <div class="text-8xl mb-6">😕</div>
+          <h3 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-4">
+            Oops! No Outfits Yet
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400 text-lg mb-8">
+            {{ message }}
+          </p>
+          <a 
+            href="/" 
+            class="inline-block bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-4 px-10 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+          >
+            ➕ Add Items to Wardrobe
+          </a>
+        </div>
+      </div>
+
+      {% else %}
+      <!-- Default Empty State -->
+      <div class="text-center py-20">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-12 max-w-2xl mx-auto border border-gray-200 dark:border-gray-700">
+          <div class="text-8xl mb-6">👔</div>
+          <h3 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-4">
+            Your Wardrobe is Empty
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400 text-lg mb-8">
+            Start building your wardrobe by uploading some clothing items. The more you add, the better outfit suggestions you'll get!
+          </p>
+          <div class="space-y-4">
+            <a 
+              href="/" 
+              class="inline-block bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-4 px-10 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+            >
+              ➕ Start Building Your Wardrobe
+            </a>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-4">
+              <p>💡 Tip: Upload at least one top and one bottom to create outfits</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8 mt-12">
+      <div class="max-w-7xl mx-auto px-6 text-center">
+        <p class="text-gray-600 dark:text-gray-400 mb-2">
+          Made with ❤️ by SmartWardrobe
+        </p>
+        <p class="text-sm text-gray-500 dark:text-gray-500">
+          © 2025 SmartWardrobe • Your AI fashion assistant
+        </p>
+      </div>
+    </footer>
+
+    <!-- Theme Toggle Script -->
+    <script>
+      const toggleBtn = document.getElementById("themeToggle");
+      
+      // Set initial icon
+      if (document.documentElement.classList.contains("dark")) {
+        toggleBtn.textContent = "☀️";
+      } else {
+        toggleBtn.textContent = "🌙";
+      }
+      
+      // Toggle theme
+      toggleBtn.addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        const isDark = document.documentElement.classList.contains("dark");
+        localStorage.theme = isDark ? "dark" : "light";
+        toggleBtn.textContent = isDark ? "☀️" : "🌙";
+      });
+
+      // Smooth scroll to top button (optional enhancement)
+      window.addEventListener('scroll', () => {
+        const scrollBtn = document.getElementById('scrollToTop');
+        if (scrollBtn) {
+          if (window.pageYOffset > 300) {
+            scrollBtn.classList.remove('hidden');
+          } else {
+            scrollBtn.classList.add('hidden');
+          }
+        }
+      });
+    </script>
+
+    <!-- Optional: Add scroll to top button -->
+    <button 
+      id="scrollToTop"
+      onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+      class="hidden fixed bottom-8 right-8 bg-indigo-600 hover:bg-indigo-700 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 z-50"
+      aria-label="Scroll to top"
+    >
+      ⬆️
+    </button>
+
+  </body>
+</html>

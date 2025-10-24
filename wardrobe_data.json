@@ -1,0 +1,26 @@
+[
+  {
+    "path": "static/uploads/black_pants.jpg",
+    "filename": "black_pants.jpg",
+    "type": "Pants",
+    "color": "Gray"
+  },
+  {
+    "path": "static/uploads/images.jpeg",
+    "filename": "images.jpeg",
+    "type": "Shirt",
+    "color": "Gray"
+  },
+  {
+    "path": "static/uploads/white_shirt.webp",
+    "filename": "white_shirt.webp",
+    "type": "Shirt",
+    "color": "Red"
+  },
+  {
+    "path": "static/uploads/vertical-shot-concentrated-businessman-listening-carefully-with-crossed-hands_181624-29443.jpg",
+    "filename": "vertical-shot-concentrated-businessman-listening-carefully-with-crossed-hands_181624-29443.jpg",
+    "type": "Shirt",
+    "color": "Blue"
+  }
+]

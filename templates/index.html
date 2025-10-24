@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" class="transition-colors duration-300">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartWardrobe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Load theme preference
+      if (localStorage.theme === "dark" ||
+          (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    </script>
+  </head>
+
+  <body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-indigo-600 dark:bg-indigo-700 text-white py-4 shadow-md">
+      <div class="max-w-6xl mx-auto flex justify-between items-center px-6">
+        <h1 class="text-2xl font-bold tracking-wide">👕 SmartWardrobe</h1>
+        <div class="space-x-4 flex items-center">
+          <a href="/" class="hover:text-indigo-200 transition">Home</a>
+          <a href="/suggest" id="suggestLink" class="hover:text-indigo-200 transition">Suggestions</a>
+          <a href="/clear" class="hover:text-red-300 transition">Clear</a>
+          <button id="themeToggle" class="ml-4 bg-white/20 px-3 py-1 rounded-md hover:bg-white/30 transition">
+            🌙
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center z-50">
+      <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-white"></div>
+      <p class="text-white mt-4 text-lg font-medium">Generating outfit suggestions...</p>
+    </div>
+
+    <!-- Main container -->
+    <main class="flex-grow max-w-6xl mx-auto p-6">
+      <header class="text-center mb-10">
+        <h2 class="text-4xl font-semibold text-indigo-700 dark:text-indigo-400 mb-2">
+          Welcome to SmartWardrobe
+        </h2>
+        <p class="text-gray-600 dark:text-gray-300">
+          Upload your clothes and get outfit + hairstyle suggestions instantly.
+        </p>
+      </header>
+
+      <!-- Upload section -->
+      <section class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md mb-12 border border-gray-100 dark:border-gray-700">
+        <form action="/upload" method="POST" enctype="multipart/form-data" class="flex flex-col md:flex-row items-center gap-4">
+          <input 
+            type="file" 
+            name="images" 
+            accept="image/*" 
+            multiple 
+            required
+            class="w-full md:w-auto flex-grow border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-gray-700 dark:text-gray-100 focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+          />
+          <button 
+            type="submit"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium shadow-md transition">
+            Upload
+          </button>
+        </form>
+
+        <div class="flex flex-wrap justify-center gap-4 mt-6">
+          <button 
+            id="seeSuggestions"
+            class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg transition shadow-sm">
+            See Suggestions
+          </button>
+          <a href="/clear" class="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg transition shadow-sm">
+            Clear Wardrobe Metadata
+          </a>
+        </div>
+      </section>
+
+      <!-- Wardrobe gallery -->
+      <section>
+        <h2 class="text-3xl font-semibold mb-6 text-indigo-700 dark:text-indigo-400">Your Wardrobe</h2>
+
+        {% if wardrobe %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {% for item in wardrobe %}
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-lg transition overflow-hidden">
+            <img src="/{{ item.path }}" alt="{{ item.filename }}" class="w-full h-56 object-cover">
+            <div class="p-4">
+              <p class="text-gray-800 dark:text-gray-200 font-medium">
+                <strong>Type:</strong> {{ item.type }}
+              </p>
+              <p class="text-gray-600 dark:text-gray-400">
+                <strong>Color:</strong> {{ item.color }}
+              </p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 dark:text-gray-400 text-center mt-10">
+          No items yet — upload some images to get outfit suggestions!
+        </p>
+        {% endif %}
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 dark:bg-gray-800 py-6 text-center text-gray-500 dark:text-gray-400 text-sm">
+      © 2025 SmartWardrobe • Built with ❤️ using Flask + Tailwind
+    </footer>
+
+    <script>
+      // Dark mode toggle
+      const toggleBtn = document.getElementById("themeToggle");
+      toggleBtn.addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        localStorage.theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+        toggleBtn.textContent = document.documentElement.classList.contains("dark") ? "☀️" : "🌙";
+      });
+
+      // Loading overlay for suggestions
+      document.getElementById("seeSuggestions").addEventListener("click", () => {
+        document.getElementById("loadingOverlay").classList.remove("hidden");
+        window.location.href = "/suggest";
+      });
+    </script>
+  </body>
+</html>
